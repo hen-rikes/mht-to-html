@@ -39,7 +39,7 @@ fn void main(String[] args) {
     usage.appendfn("%sUsage%s:", CYAN, RESET);
     usage.append("  .\\mht-to-html [input file] [output file]\n");
     usage.append("\n[input file] recieves the name of the <.html> that will be converted.\n");
-    usage.append("[output file] receives the name of file that will be outputted, that file will be a <.html> file");
+    usage.append("[output file] receives the name of file that will be outputted, that file will be a <.html> file. If nothing was provided input name will be used as the output.");
 
     // If only the excutable is especified we print the usage.
     if (args.len <= 1) {
@@ -53,20 +53,22 @@ fn void main(String[] args) {
         io::eprintn("[ERROR] File extension of input file not supported or incorrect!");
         return;
     }
+
     String mht_file_name = args[1];
+    String output_file_name = "";
+    defer free(output_file_name);
 
-    // If output file was not especified we return.
     if (args.len == 2) {
-        io::print("Please specify the output file!");
-        return;
-    }
+        output_file_name = mht_file_name[:mht_file_name.len-4].concat(mem, ".html"); // -4 == removing the extension(.mht)
+    } else if (args.len > 2) {
+        output_file_name = args[2]; 
 
-    // If output file is not valid we throw a error.
-    if (!is_file_name_valid(&args[2], "html")) {
-        io::eprintn("[ERROR] File extension of output file not supported or incorrect!");
-        return;
+        // If output file is not valid we throw a error.
+        if (!is_file_name_valid(&args[2], "html")) {
+            io::eprintn("[ERROR] File extension of output file not supported or incorrect!");
+            return;
+        } 
     }
-    String output_file_name = args[2];
 
     // Opening the input file(read only).
     File? input_file = file::open(mht_file_name, "r");
